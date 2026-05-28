@@ -1,0 +1,26 @@
+{
+  "name": "arena-rising",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "next": "14.0.0",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "phaser": "3.60.0",
+    "@supabase/supabase-js": "2.24.0",
+    "next-auth": "5.0.0"
+  },
+  "devDependencies": {
+    "typescript": "5.5.0",
+    "eslint": "8.49.0",
+    "prettier": "2.9.0",
+    "@types/react": "18.2.21",
+    "@types/node": "20.4.2"
+  }
+}

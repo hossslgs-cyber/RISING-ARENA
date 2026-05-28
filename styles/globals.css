@@ -1,0 +1,14 @@
+html, body, #__next {
+  height: 100%;
+  margin: 0;
+}
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: #0f0f0f;
+  color: #eee;
+}
+#game-container canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
