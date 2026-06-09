@@ -1,12 +1,19 @@
 import Head from 'next/head'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/router'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { DeathScreen } from '@/components/hud/DeathScreen'
 import { LevelUpModal } from '@/components/hud/LevelUpModal'
+import { PauseMenu } from '@/components/hud/PauseMenu'
 import { SurvivalHUD } from '@/components/hud/SurvivalHUD'
+import { emitResumeGame } from '@/components/game/gameEvents'
+import { LeaderboardOverlay } from '@/components/leaderboard/LeaderboardOverlay'
+import { UpgradeMenu } from '@/components/hud/UpgradeMenu'
 import { ensureProfile, updateProfileAfterRun } from '@/lib/profile'
+import { computeSurvivalScore, submitSurvivalScore } from '@/lib/leaderboard'
+import { SaveManager } from '@/game/managers/SaveManager'
 import type { SurvivalHudPayload } from '@/types/game'
+import type { SurvivalRunPayload } from '@/types/api'
 
 const GameCanvas = dynamic(() => import('@/components/game/GameCanvas'), { ssr: false })
 
@@ -16,7 +23,11 @@ export default function SurvivalGamePage() {
   const [hud, setHud] = useState<SurvivalHudPayload | null>(null)
   const [levelUp, setLevelUp] = useState<{ level: number; statPoints: number } | null>(null)
   const [death, setDeath] = useState<{ level: number; kills: number; coins: number } | null>(null)
+  const [paused, setPaused] = useState(false)
+  const [showLeaderboard, setShowLeaderboard] = useState(false)
+  const [showUpgradeMenu, setShowUpgradeMenu] = useState(false)
   const [retryKey, setRetryKey] = useState(0)
+  const saveManagerRef = useRef<SaveManager | null>(null)
 
   useEffect(() => {
     const profile = ensureProfile()
@@ -25,7 +36,19 @@ export default function SurvivalGamePage() {
       return
     }
     setCharacterId(profile.characterId)
+    saveManagerRef.current = new SaveManager(profile.id)
   }, [router])
+
+  useEffect(() => {
+    const onToggleLb = () => setShowLeaderboard((v) => !v)
+    const onToggleUp = () => setShowUpgradeMenu((v) => !v)
+    window.addEventListener('arena-toggle-leaderboard', onToggleLb)
+    window.addEventListener('arena-toggle-upgrade-menu', onToggleUp)
+    return () => {
+      window.removeEventListener('arena-toggle-leaderboard', onToggleLb)
+      window.removeEventListener('arena-toggle-upgrade-menu', onToggleUp)
+    }
+  }, [])
 
   const handleHudUpdate = useCallback((payload: SurvivalHudPayload) => {
     setHud(payload)
@@ -39,8 +62,23 @@ export default function SurvivalGamePage() {
   }, [])
 
   const handleDeath = useCallback((data: { level: number; kills: number; coins: number }) => {
-    updateProfileAfterRun(data.kills, data.level, data.coins)
+    const profile = updateProfileAfterRun(data.kills, data.level, data.coins)
+    void submitSurvivalScore({
+      userId: profile.id,
+      username: profile.username,
+      characterId: profile.characterId ?? 'knight',
+      score: computeSurvivalScore(data.level, data.kills, data.coins),
+      level: data.level,
+      kills: data.kills,
+      updatedAt: new Date().toISOString(),
+    })
+    void saveManagerRef.current?.forceSave()
     setDeath(data)
+  }, [])
+
+  const handleRunState = useCallback((data: unknown) => {
+    const run = data as Omit<SurvivalRunPayload, 'userId'>
+    saveManagerRef.current?.update(run)
   }, [])
 
   const handleRetry = () => {
@@ -77,8 +115,15 @@ export default function SurvivalGamePage() {
             onHudUpdate={handleHudUpdate}
             onLevelUp={handleLevelUp}
             onDeath={handleDeath}
+            onPaused={setPaused}
+            onRunState={handleRunState}
           />
           <SurvivalHUD hud={hud} />
+          <LeaderboardOverlay open={showLeaderboard} onClose={() => setShowLeaderboard(false)} />
+          <UpgradeMenu open={showUpgradeMenu} onClose={() => setShowUpgradeMenu(false)} onPurchased={() => {}} />
+          {paused && !death && !levelUp ? (
+            <PauseMenu onResume={() => { setPaused(false); emitResumeGame() }} onQuit={() => router.push('/hub')} />
+          ) : null}
           {levelUp ? (
             <LevelUpModal
               level={levelUp.level}

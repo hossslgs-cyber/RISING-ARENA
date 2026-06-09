@@ -1,4 +1,5 @@
 import type { PlayerProfile } from '@/types/profile'
+import { normalizeProfile } from '@/types/profile'
 import type { CharacterId } from '@/types/game'
 import { generateGuestId, generateUsername } from '@/lib/username'
 
@@ -9,7 +10,7 @@ export function loadProfile(): PlayerProfile | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return null
-    return JSON.parse(raw) as PlayerProfile
+    return normalizeProfile(JSON.parse(raw))
   } catch {
     return null
   }
@@ -21,14 +22,11 @@ export function saveProfile(profile: PlayerProfile): void {
 }
 
 export function createGuestProfile(): PlayerProfile {
-  return {
+  return normalizeProfile({
     id: generateGuestId(),
     username: generateUsername(),
     characterId: null,
-    coins: 0,
-    totalKills: 0,
-    highestSurvivalLevel: 0,
-  }
+  })
 }
 
 export function ensureProfile(): PlayerProfile {
@@ -62,6 +60,21 @@ export function setUsername(username: string): PlayerProfile {
   const profile = ensureProfile()
   const trimmed = username.trim().slice(0, 16)
   const updated = { ...profile, username: trimmed || profile.username }
+  saveProfile(updated)
+  return updated
+}
+
+export function spendCoins(amount: number): PlayerProfile | null {
+  const profile = ensureProfile()
+  if (profile.coins < amount) return null
+  const updated = { ...profile, coins: profile.coins - amount }
+  saveProfile(updated)
+  return updated
+}
+
+export function addCoins(amount: number): PlayerProfile {
+  const profile = ensureProfile()
+  const updated = { ...profile, coins: profile.coins + amount }
   saveProfile(updated)
   return updated
 }

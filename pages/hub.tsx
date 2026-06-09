@@ -47,17 +47,16 @@ export default function HubPage() {
             <span>Coins: {profile.coins}</span>
             <span>Total Kills: {profile.totalKills}</span>
             <span>Best Level: {profile.highestSurvivalLevel}</span>
+            <span>Adventure Stage: {profile.highestAdventureStage}</span>
           </div>
 
           <nav className="hub-nav">
             <Button href="/game/survival">Survival Mode</Button>
-            <Button variant="secondary" disabled title="Coming in a future sprint">
-              Adventure Mode
-            </Button>
-            <Button variant="secondary" disabled title="Coming in Sprint 4">
+            <Button href="/adventure">Adventure Mode</Button>
+            <Button variant="secondary" href="/leaderboard">
               Leaderboard
             </Button>
-            <Button variant="secondary" disabled title="Coming in v0.6">
+            <Button variant="secondary" href="/shop">
               Shop
             </Button>
             <Button variant="secondary" href="/characters">

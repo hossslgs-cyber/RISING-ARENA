@@ -1,7 +1,9 @@
 import Phaser from 'phaser'
 import type { CharacterStats, WeaponType } from '@/types/game'
 import { PLAYER_SPEED, WEAPON_COOLDOWNS } from '@/game/config/constants'
+import { getDamageMultiplier, getFireRateMultiplier } from '@/game/config/upgrades'
 import { InputHandler } from '@/game/systems/InputHandler'
+import type { UpgradeLevels } from '@/types/profile'
 
 export class Player {
   body: Phaser.GameObjects.Arc
@@ -18,6 +20,7 @@ export class Player {
   weapon: WeaponType = 'sword'
   lastAttack = 0
   invincibleUntil = 0
+  private upgrades: UpgradeLevels
 
   constructor(
     scene: Phaser.Scene,
@@ -26,10 +29,15 @@ export class Player {
     stats: CharacterStats,
     color: number,
     input: InputHandler,
+    upgrades?: UpgradeLevels,
   ) {
     this.scene = scene
     this.input = input
     this.color = color
+    this.upgrades = upgrades ?? {
+      dash: 0, aoe: 0, heal: 0, shield: 0, berserk: 0,
+      fireRate: 0, damage: 0, pierce: 0, critChance: 0, ammoCapacity: 0,
+    }
     this.stats = { ...stats }
     this.maxHealth = stats.health
     this.health = stats.health
@@ -66,7 +74,7 @@ export class Player {
   }
 
   private tryAttack(time: number) {
-    const cooldown = WEAPON_COOLDOWNS[this.weapon]
+    const cooldown = WEAPON_COOLDOWNS[this.weapon] * getFireRateMultiplier(this.upgrades)
     if (time - this.lastAttack < cooldown) return
     this.lastAttack = time
     this.scene.events.emit('player-attack', {
@@ -79,9 +87,10 @@ export class Player {
   }
 
   getDamage(): number {
-    if (this.weapon === 'sword') return this.stats.sword
-    if (this.weapon === 'gun') return this.stats.gun
-    return this.stats.melee
+    let base = this.stats.sword
+    if (this.weapon === 'gun') base = this.stats.gun
+    if (this.weapon === 'melee') base = this.stats.melee
+    return Math.floor(base * getDamageMultiplier(this.upgrades))
   }
 
   takeDamage(amount: number, time: number) {

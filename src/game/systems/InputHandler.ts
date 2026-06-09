@@ -13,7 +13,22 @@ export class InputHandler {
       ['1', kb.addKey('ONE')],
       ['2', kb.addKey('TWO')],
       ['3', kb.addKey('THREE')],
+      ['esc', kb.addKey('ESC')],
+      ['e', kb.addKey('E')],
+      ['tab', kb.addKey('TAB')],
     ])
+  }
+
+  isEscJustDown(): boolean {
+    return Phaser.Input.Keyboard.JustDown(this.keys.get('esc')!)
+  }
+
+  isEJustDown(): boolean {
+    return Phaser.Input.Keyboard.JustDown(this.keys.get('e')!)
+  }
+
+  isTabJustDown(): boolean {
+    return Phaser.Input.Keyboard.JustDown(this.keys.get('tab')!)
   }
 
   getMovement(): { x: number; y: number } {

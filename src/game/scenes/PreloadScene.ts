@@ -13,8 +13,13 @@ export default class PreloadScene extends Phaser.Scene {
       width: 200,
       duration: 400,
       onComplete: () => {
-        this.registry.set('gameReady', true)
-        this.scene.start('SurvivalScene')
+        const mode = this.registry.get('gameMode') as string
+        const stageId = this.registry.get('stageId') as number | undefined
+        if (mode === 'adventure') {
+          this.scene.start('AdventureScene', { stageId })
+        } else {
+          this.scene.start('SurvivalScene')
+        }
       },
     })
   }
