@@ -317,8 +317,8 @@ body {
 
 .stage-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: 8px;
   max-height: 420px;
   overflow-y: auto;
   margin: 16px 0;
@@ -327,10 +327,22 @@ body {
 .stage-cell {
   aspect-ratio: 1;
   border: 2px solid #555;
-  background: #222;
+  background: linear-gradient(145deg, #1d2434, #111827);
   color: #fff;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  text-transform: capitalize;
+}
+
+.stage-cell small {
+  font-size: 8px;
+  color: #8ec5ff;
 }
 
 .stage-cell--done {
@@ -349,6 +361,38 @@ body {
   gap: 16px;
   margin-bottom: 12px;
   color: #aaccee;
+}
+
+.adventure-stage-card {
+  border: 1px solid #2c3a52;
+  background: linear-gradient(145deg, rgba(17, 24, 39, 0.95), rgba(30, 41, 59, 0.9));
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.adventure-stage-card__eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 10px;
+  color: #7dd3fc;
+}
+
+.adventure-stage-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.adventure-stage-card__chips span {
+  border: 1px solid #36517a;
+  border-radius: 999px;
+  padding: 6px 8px;
+  font-size: 10px;
+  color: #dbeafe;
+  background: rgba(15, 23, 42, 0.65);
 }
 
 .mission-tracker {
