@@ -1,21 +1,33 @@
-import { useEffect } from 'react'
+import Head from 'next/head'
+import { useRouter } from 'next/router'
+import { useEffect, useState } from 'react'
+import { ensureProfile, loadProfile } from '@/lib/profile'
 
 export default function Home() {
+  const router = useRouter()
+  const [ready, setReady] = useState(false)
+
   useEffect(() => {
-    // Client-only: dynamically import Phaser initializer
-    if (typeof window !== 'undefined') {
-      import('../src/game/initPhaser').then((m) => m.startGame('game-container'))
+    const existing = loadProfile()
+    if (!existing) {
+      router.replace('/login')
+    } else if (!existing.characterId) {
+      router.replace('/characters')
+    } else {
+      router.replace('/hub')
     }
-  }, [])
+    ensureProfile()
+    setReady(true)
+  }, [router])
 
   return (
-    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <header style={{ padding: 12, background: '#111', color: '#fff' }}>
-        <h1>Arena Rising — Dev Preview</h1>
-      </header>
-      <main style={{ flex: 1, position: 'relative' }}>
-        <div id="game-container" style={{ width: '100%', height: '100%' }} />
-      </main>
-    </div>
+    <>
+      <Head>
+        <title>Arena Rising</title>
+      </Head>
+      <div className="page-center">
+        <p>{ready ? 'Loading...' : 'Starting Arena Rising...'}</p>
+      </div>
+    </>
   )
 }
