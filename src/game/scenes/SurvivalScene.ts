@@ -214,6 +214,8 @@ export default class SurvivalScene extends Phaser.Scene {
   }) {
     if (payload.weapon === 'gun') {
       this.audio.playSfx('shoot')
+      this.particles.auraPulse(payload.x, payload.y, 0x38bdf8)
+      this.particles.energyBurst(payload.x, payload.y, 0x22d3ee)
       this.projectiles.push(
         new Projectile(this, payload.x, payload.y, payload.angle, payload.damage),
       )
@@ -231,6 +233,8 @@ export default class SurvivalScene extends Phaser.Scene {
       const diff = Phaser.Math.Angle.Wrap(angleToEnemy - payload.angle)
       if (Math.abs(diff) <= arc / 2) {
         hit = true
+        this.particles.auraPulse(payload.x, payload.y, 0xa78bfa)
+        this.particles.slashTrail(payload.x, payload.y, payload.angle, 0xa78bfa)
         this.particles.hitSparks(enemy.body.x, enemy.body.y)
         this.audio.playSfx('hit')
         if (enemy.takeDamage(payload.damage)) {

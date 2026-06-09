@@ -3,10 +3,11 @@ import type { CharacterStats, WeaponType } from '@/types/game'
 import { PLAYER_SPEED, WEAPON_COOLDOWNS } from '@/game/config/constants'
 import { getDamageMultiplier, getFireRateMultiplier } from '@/game/config/upgrades'
 import { InputHandler } from '@/game/systems/InputHandler'
+import { createPlayerSprite, recolorPlayerSprite } from '@/game/entities/Visuals'
 import type { UpgradeLevels } from '@/types/profile'
 
 export class Player {
-  body: Phaser.GameObjects.Arc
+  body: Phaser.GameObjects.Container
   private scene: Phaser.Scene
   private input: InputHandler
   private weaponIndicator: Phaser.GameObjects.Triangle
@@ -44,8 +45,16 @@ export class Player {
     this.maxMana = stats.mana
     this.mana = stats.mana
 
-    this.body = scene.add.circle(x, y, 14, color)
+    this.body = createPlayerSprite(scene, x, y, color)
     this.body.setDepth(10)
+    scene.tweens.add({
+      targets: this.body,
+      scaleX: 1.03,
+      scaleY: 1.03,
+      yoyo: true,
+      repeat: -1,
+      duration: 500,
+    })
     this.weaponIndicator = scene.add.triangle(x + 18, y, 0, 6, 12, 0, 0, -6, 0xffffff)
     this.weaponIndicator.setDepth(11)
   }
@@ -97,9 +106,9 @@ export class Player {
     if (time < this.invincibleUntil) return
     this.health = Math.max(0, this.health - amount)
     this.invincibleUntil = time + 500
-    this.body.setFillStyle(0xff6666)
+    recolorPlayerSprite(this.body, 0xff6666)
     this.scene.time.delayedCall(100, () => {
-      if (this.health > 0) this.body.setFillStyle(this.color)
+      if (this.health > 0) recolorPlayerSprite(this.body, this.color)
     })
   }
 

@@ -86,8 +86,8 @@ export default class AdventureScene extends Phaser.Scene {
 
     if (this.stage.missionType === 'boss') {
       this.boss = new Enemy(this, this.player.x + 200, this.player.y, this.stage.enemyScaling * 3)
-      this.boss.body.setFillStyle(0xaa00ff)
-      this.boss.body.setRadius(22)
+      this.boss.makeBoss()
+      this.particles.bossEntrance(this.boss.body.x, this.boss.body.y, 0xaa00ff)
       this.boss.maxHealth *= 5
       this.boss.health = this.boss.maxHealth
     }
@@ -210,6 +210,8 @@ export default class AdventureScene extends Phaser.Scene {
   }) => {
     if (payload.weapon === 'gun') {
       this.audio.playSfx('shoot')
+      this.particles.auraPulse(payload.x, payload.y, 0x38bdf8)
+      this.particles.energyBurst(payload.x, payload.y, 0x22d3ee)
       this.projectiles.push(new Projectile(this, payload.x, payload.y, payload.angle, payload.damage))
       return
     }
@@ -224,6 +226,8 @@ export default class AdventureScene extends Phaser.Scene {
       const angleToEnemy = Phaser.Math.Angle.Between(payload.x, payload.y, enemy.body.x, enemy.body.y)
       const diff = Phaser.Math.Angle.Wrap(angleToEnemy - payload.angle)
       if (Math.abs(diff) <= arc / 2 && enemy.takeDamage(payload.damage)) {
+        this.particles.auraPulse(payload.x, payload.y, 0xa78bfa)
+        this.particles.slashTrail(payload.x, payload.y, payload.angle, 0xa78bfa)
         this.onEnemyKilled(enemy)
       }
     }
